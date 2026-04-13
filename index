@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HVAC Cooling Capacity Calculator</title>
+    <style>
+        :root {
+            --primary: #0056b3;
+            --bg-color: #f4f7f6;
+            --card-bg: #ffffff;
+            --text-main: #333;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            padding: 20px;
+        }
+        .app-container {
+            background: var(--card-bg);
+            max-width: 500px;
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+            padding: 25px;
+            box-sizing: border-box;
+        }
+        h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-top: 0;
+        }
+        .section-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #777;
+            margin: 20px 0 10px 0;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+        .input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        label {
+            font-weight: 500;
+            font-size: 15px;
+        }
+        input[type="number"], select {
+            width: 120px;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+        .results-card {
+            background: #eef2f5;
+            border-left: 5px solid var(--primary);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 30px;
+            text-align: center;
+        }
+        .result-value {
+            font-size: 32px;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 5px 0;
+        }
+        .result-label {
+            font-size: 14px;
+            color: #555;
+            text-transform: uppercase;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <h2>Cooling Calculator</h2>
+
+    <div class="section-title">Room Dimensions</div>
+    <div class="input-group">
+        <label>Length (ft)</label>
+        <input type="number" id="length" value="20" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Width (ft)</label>
+        <input type="number" id="width" value="15" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Ceiling Height (ft)</label>
+        <input type="number" id="height" value="9" oninput="calculate()">
+    </div>
+
+    <div class="section-title">Environmental Factors</div>
+    <div class="input-group">
+        <label>Insulation Quality</label>
+        <select id="insulation" onchange="calculate()">
+            <option value="35">Poor</option>
+            <option value="30" selected>Average</option>
+            <option value="25">Good</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label>Sun Exposure</label>
+        <select id="sun" onchange="calculate()">
+            <option value="0.9">Shaded</option>
+            <option value="1" selected>Normal</option>
+            <option value="1.1">Sunny</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label>Is this a Kitchen?</label>
+        <select id="kitchen" onchange="calculate()">
+            <option value="0" selected>No</option>
+            <option value="4000">Yes</option>
+        </select>
+    </div>
+
+    <div class="section-title">Windows & Internal Loads</div>
+    <div class="input-group">
+        <label>Window Area (sq ft)</label>
+        <input type="number" id="windowArea" value="40" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Window Shading</label>
+        <select id="windowShading" onchange="calculate()">
+            <option value="15" selected>Heavy Blinds</option>
+            <option value="40">Unshaded</option>
+        </select>
+    </div>
+    <div class="input-group">
+        <label>Regular Occupants</label>
+        <input type="number" id="occupants" value="3" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Equipment Wattage</label>
+        <input type="number" id="equipWatts" value="800" oninput="calculate()">
+    </div>
+    <div class="input-group">
+        <label>Lighting Wattage</label>
+        <input type="number" id="lightWatts" value="150" oninput="calculate()">
+    </div>
+
+    <div class="results-card">
+        <div class="result-label">Required Cooling Capacity</div>
+        <div class="result-value" id="btuOutput">0 BTU/hr</div>
+        <div class="result-label" style="margin-top: 15px;">Equivalent AC Size</div>
+        <div class="result-value" id="tonOutput" style="font-size: 24px;">0 Tons</div>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        // Get values from inputs
+        const length = parseFloat(document.getElementById('length').value) || 0;
+        const width = parseFloat(document.getElementById('width').value) || 0;
+        const height = parseFloat(document.getElementById('height').value) || 8;
+        
+        const insulationFactor = parseFloat(document.getElementById('insulation').value);
+        const sunMultiplier = parseFloat(document.getElementById('sun').value);
+        const kitchenAddon = parseFloat(document.getElementById('kitchen').value);
+        
+        const windowArea = parseFloat(document.getElementById('windowArea').value) || 0;
+        const windowShadingFactor = parseFloat(document.getElementById('windowShading').value);
+        
+        const occupants = parseFloat(document.getElementById('occupants').value) || 0;
+        const equipWatts = parseFloat(document.getElementById('equipWatts').value) || 0;
+        const lightWatts = parseFloat(document.getElementById('lightWatts').value) || 0;
+
+        // Math Logic (Same as Advanced Excel Sheet)
+        const area = length * width;
+        const baseLoad = area * insulationFactor;
+        const ceilingMultiplier = Math.max(1, 1 + ((height - 8) * 0.1));
+        const windowLoad = windowArea * windowShadingFactor;
+        const occupantLoad = occupants * 600;
+        const electricalLoad = (equipWatts + lightWatts) * 3.412;
+
+        // Final Calculations
+        const rawBTU = (baseLoad * ceilingMultiplier) + kitchenAddon + windowLoad + occupantLoad + electricalLoad;
+        const requiredBTU = rawBTU * sunMultiplier;
+        
+        // Tonnage Calculation (Rounded up to nearest 0.1)
+        const tonnage = Math.ceil((requiredBTU / 12000) * 10) / 10;
+
+        // Update User Interface
+        document.getElementById('btuOutput').innerText = Math.round(requiredBTU).toLocaleString() + " BTU/hr";
+        document.getElementById('tonOutput').innerText = tonnage.toFixed(1) + " Tons";
+    }
+
+    // Run once on load to populate the default 20x15 room
+    calculate();
+</script>
+
+</body>
+</html>
